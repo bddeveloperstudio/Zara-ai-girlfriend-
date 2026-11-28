@@ -498,3 +498,203 @@ top: 10px;
       color: var(--text-secondary);
       font-size: 13px;
       font-weight: 600;
+      cursor: pointer;
+    }
+
+    .custom-char-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--bg-elevated);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .mini-btn-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .mini-btn.danger {
+      border-color: rgba(248, 113, 113, 0.4);
+      color: #fca5a5;
+    }
+
+    /* ==========================================================================
+       Chats List View
+       ========================================================================== */
+    .chat-thread-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .thread-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: top;
+      border: 2px solid var(--accent-pink);
+      flex-shrink: 0;
+    }
+
+    .thread-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .thread-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .thread-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .thread-count {
+      font-size: 11px;
+      color: var(--accent-rose);
+      font-weight: 600;
+    }
+
+    .thread-preview {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    /* ==========================================================================
+       Full-Screen Immersive Chat View
+       ========================================================================== */
+    .immersive-modal {
+      position: fixed;
+      inset: 0;
+      max-width: 720px;
+      margin: 0 auto;
+      background: var(--bg-canvas);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .immersive-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      z-index: 1;
+    }
+
+    .immersive-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background: linear-gradient(
+        180deg,
+        rgba(8, 3, 15, 0.85) 0%,
+        rgba(8, 3, 15, 0.26) 36%,
+        rgba(8, 3, 15, 0.65) 68%,
+        rgba(7, 2, 14, 0.96) 100%
+      );
+    }
+
+    .chat-topbar {
+      position: relative;
+      z-index: 5;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .chat-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .chat-topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .glass-circle-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--glass-dark);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      color: #ffffff;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .glass-circle-btn.listening {
+      background: rgba(255, 42, 133, 0.85);
+      border-color: #ffffff;
+    }
+
+    .chat-peer-info {
+      min-width: 0;
+    }
+
+    .chat-peer-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+    }
+
+    .chat-peer-status {
+      font-size: 11px;
+      color: #ffd6e7;
