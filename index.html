@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BD developer.com — AI Companion Gallery Pro</title>
+  <style>
+    /* ==========================================================================
+       Design Tokens & Base Reset
+       ========================================================================== */
+    :root {
+      --bg-canvas: #090411;
+      --bg-surface: #140a22;
+      --bg-elevated: #1e1032;
+      --bg-nav: #0c0615;
+      --accent-pink: #ff2a85;
+      --accent-rose: #ff6aa8;
+      --accent-purple: #9340ff;
+      --accent-gold: #ffd43b;
+      --pill-active-bg: rgba(255, 42, 133, 0.22);
+      --text-primary: #ffffff;
+      --text-secondary: #d0c0e6;
+      --text-muted: #937eb0;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --glass-dark: rgba(16, 10, 28, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.14);
+    }
+
+    body.theme-velvet {
+      --bg-canvas: #0d0308;
+      --bg-surface: #1d0814;
+      --bg-elevated: #2b0d1e;
+      --bg-nav: #11040b;
+      --accent-pink: #ff1e6e;
+      --accent-purple: #c9184a;
+    }
+
+    body.theme-midnight {
+      --bg-canvas: #050814;
+      --bg-surface: #0d152b;
+      --bg-elevated: #152242;
+      --bg-nav: #070b1a;
+      --accent-pink: #ec4899;
+      --accent-purple: #6366f1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overflow: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 720px;
+      height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg-canvas);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       Top Header Bar & Mood Selector
+       ========================================================================== */
+    .top-header {
+      padding: 11px 14px;
+      background: linear-gradient(180deg, rgba(26, 11, 45, 0.96) 0%, rgba(9, 4, 17, 0.92) 100%);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 15;
+      flex-shrink: 0;
+    }
+
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-name {
