@@ -998,3 +998,407 @@ top: 10px;
       top: 64px;
       left: 50%;
       transform: translateX(-50%);
+max-width: 90%;
+      background: rgba(28, 16, 46, 0.96);
+      border: 1px solid rgba(255, 42, 133, 0.5);
+      color: #ffffff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      z-index: 130;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 1. Top Header Bar -->
+    <header class="top-header">
+      <div class="brand-block">
+        <div class="brand-name">AI Companion Gallery</div>
+        <div class="brand-domain">BD developer.com</div>
+      </div>
+      <div class="header-actions">
+        <select class="mood-select" id="themeMoodSelect" aria-label="থিম বা মুড নির্বাচন" onchange="applyThemeMood(this.value)">
+          <option value="default">💜 Violet Night</option>
+          <option value="velvet">🌹 Velvet Rose</option>
+          <option value="midnight">🌌 Midnight Blue</option>
+        </select>
+        <button type="button" class="status-chip" id="apiStatusChip" onclick="switchMainTab('settings')">
+          <span id="apiStatusText">API Key সেট করুন</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Toast Notification -->
+    <div class="toast-banner hidden" id="toastBanner" role="status"></div>
+
+    <!-- 2. GALLERY VIEW -->
+    <main class="tab-view" id="view-gallery">
+      <div class="gallery-toolbar">
+        <div class="search-input-wrap">
+          <input
+            type="search"
+            id="gallerySearchInput"
+            class="search-input"
+            placeholder="নাম বা মুড দিয়ে খুঁজুন (যেমন: Freya, Sweet, Desi)..."
+            oninput="renderGalleryGrid()"
+          />
+        </div>
+        <button type="button" class="fav-filter-btn" id="favFilterBtn" onclick="toggleFavoriteFilter()">
+          ❤️ প্রিয়
+        </button>
+      </div>
+
+      <div class="category-tabs" id="categoryTabs">
+        <button type="button" class="cat-pill active" data-cat="All" onclick="setCategoryFilter('All', this)">সবগুলো</button>
+        <button type="button" class="cat-pill" data-cat="HotGlam" onclick="setCategoryFilter('HotGlam', this)">🔥 Hot & Glam</button>
+        <button type="button" class="cat-pill" data-cat="Desi" onclick="setCategoryFilter('Desi', this)">দেশি</button>
+        <button type="button" class="cat-pill" data-cat="Realistic" onclick="setCategoryFilter('Realistic', this)">রিয়েলিস্টিক</button>
+        <button type="button" class="cat-pill" data-cat="Anime" onclick="setCategoryFilter('Anime', this)">Anime/Art</button>
+      </div>
+
+      <div class="character-grid" id="characterGrid"></div>
+    </main>
+
+    <!-- 5. CREATE & MANAGE CUSTOM CHARACTERS VIEW -->
+    <section class="tab-view hidden" id="view-create">
+      <div class="section-card">
+        <h2 class="section-heading" id="createFormHeading">নতুন AI সঙ্গী তৈরি করুন</h2>
+        <p class="section-desc">নিজের পছন্দমতো নাম, ক্যাটাগরি, মুড এবং ফোন থেকে ছবি বা ছবির লিংক দিয়ে ক্যারেক্টার তৈরি করুন।</p>
+
+        <input type="hidden" id="editingCharId" value="" />
+
+        <div class="form-row">
+          <label class="form-label" for="createName">ক্যারেক্টারের নাম</label>
+          <input type="text" id="createName" class="form-control" placeholder="যেমন: সুমাইয়া, নাবিলা, রাইসা..." />
+        </div>
+
+        <div class="form-row">
+          <label class="form-label" for="createCategory">ক্যাটাগরি</label>
+          <select id="createCategory" class="form-control">
+            <option value="HotGlam">🔥 Hot & Glam</option>
+            <option value="Desi">দেশি</option>
+            <option value="Realistic">রিয়েলিস্টিক</option>
+            <option value="Anime">Anime/Art</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <label class="form-label" for="createPersonality">মুড ও ব্যক্তিত্ব</label>
+          <select id="createPersonality" class="form-control">
+            <option value="🔥|Hot & Flirty">🔥 Hot & Flirty (আকর্ষণীয় ও ফ্লার্টি)</option>
+            <option value="🥰|Sweet">🥰 Sweet (মিষ্টি ও যত্নশীল)</option>
+            <option value="😜|Playful">😜 Playful (দুষ্টু ও প্রাণবন্ত)</option>
+            <option value="🌟|Adventurous">🌟 Adventurous (রোমাঞ্চপ্রিয়)</option>
+            <option value="❄️|Kuudere">❄️ Kuudere (শান্ত ও লাজুক)</option>
+            <option value="💕|Romantic">💕 Romantic (গভীর রোমান্টিক)</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <label class="form-label" for="createPhotoFile">ফোন থেকে ছবি আপলোড করুন</label>
+          <input type="file" id="createPhotoFile" class="form-control" accept="image/*" onchange="handleCreatePhotoSelect(event)" />
+          <div class="photo-preview-box" id="createPhotoPreviewBox">
+            <img id="createPhotoPreviewImg" src="" alt="Preview" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label class="form-label" for="createPhotoUrl">অথবা ছবির লিংক (URL - ঐচ্ছিক)</label>
+          <input type="url" id="createPhotoUrl" class="form-control" placeholder="https://..." oninput="handleCreateUrlPreview(this.value)" />
+        </div>
+
+        <div class="form-row">
+          <label class="form-label" for="createIntro">ভূমিকা (Introduction)</label>
+          <input type="text" id="createIntro" class="form-control" placeholder="যেমন: সন্ধ্যার নরম আলোয় তোমার অপেক্ষায় বসে আছে..." />
+        </div>
+
+        <div class="form-row">
+          <label class="form-label" for="createSystemPrompt">কথা বলার ধরন (System Instructions)</label>
+          <textarea id="createSystemPrompt" class="form-control" rows="3" placeholder="যেমন: তুমি খুব মিষ্টি, কেয়ারিং ও রোমান্টিক সঙ্গী। স্বাভাবিক বাংলায় কথা বলো..."></textarea>
+        </div>
+
+        <button type="button" class="primary-action-btn" id="saveCharSubmitBtn" onclick="saveCharacterForm()">গ্যালারিতে যুক্ত করুন</button>
+        <button type="button" class="secondary-outline-btn hidden" id="cancelEditCharBtn" onclick="cancelEditCharacter()">এডিট বাতিল করুন</button>
+      </div>
+
+      <div class="section-card" id="customCharactersManageCard">
+        <h2 class="section-heading">আপনার তৈরি ক্যারেক্টারসমূহ</h2>
+        <p class="section-desc">এখান থেকে যেকোনো কাস্টম ক্যারেক্টার এডিট বা ডিলিট করতে পারবেন।</p>
+        <div id="customCharactersList"></div>
+      </div>
+    </section>
+
+    <!-- 6. CHATS LIST VIEW -->
+    <section class="tab-view hidden" id="view-chats">
+      <div id="chatThreadsContainer"></div>
+    </section>
+
+    <!-- 7. SETTINGS VIEW -->
+    <section class="tab-view hidden" id="view-settings">
+      <div class="section-card">
+        <h2 class="section-heading">Gemini API ও প্রোফাইল সেটিংস</h2>
+        <p class="section-desc">
+          স্বাভাবিক ও সব ধরনের উত্তর পেতে Google AI Studio থেকে ফ্রি Gemini API Key নিয়ে নিচে যুক্ত করুন। কোনো পেমেন্ট বা কার্ড প্রয়োজন নেই।
+        </p>
+
+        <div class="form-row">
+          <label class="form-label" for="geminiApiKeyInput">Gemini API Key</label>
+          <input type="password" id="geminiApiKeyInput" class="form-control" placeholder="AIzaSy..." />
+        </div>
+
+        <div class="form-row">
+          <label class="form-label" for="userNicknameInput">আপনার ডাকনাম</label>
+          <input type="text" id="userNicknameInput" class="form-control" placeholder="যেমন: জান, জাকির..." />
+        </div>
+
+        <div class="form-row">
+          <label class="form-label" for="responseToneSelect">উত্তরের ধরন (Response Tone)</label>
+          <select id="responseToneSelect" class="form-control">
+            <option value="romantic_sweet">💕 রোমান্টিক ও মিষ্টি</option>
+            <option value="flirty_playful">💋 ফ্লার্টি ও প্রাণবন্ত</option>
+            <option value="caring_deep">🌸 গভীর যত্নশীল ও আন্তরিক</option>
+            <option value="casual_friendly">✨ স্বাভাবিক ও বন্ধুত্বপূর্ণ</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <label class="form-label" for="ttsRateRange">
+            <span>ভয়েস স্পিড (TTS Speed)</span>
+            <span id="ttsRateValue">0.96x</span>
+          </label>
+          <input type="range" id="ttsRateRange" class="range-control" min="0.7" max="1.35" step="0.02" value="0.96" oninput="updateTtsLabels()" />
+        </div>
+
+        <div class="form-row">
+          <label class="form-label" for="ttsPitchRange">
+            <span>ভয়েস পিচ (TTS Pitch)</span>
+            <span id="ttsPitchValue">1.15</span>
+          </label>
+          <input type="range" id="ttsPitchRange" class="range-control" min="0.8" max="1.5" step="0.05" value="1.15" oninput="updateTtsLabels()" />
+        </div>
+
+        <button type="button" class="primary-action-btn" onclick="saveAppSettings()">সেটিংস সেভ করুন</button>
+        <button type="button" class="secondary-outline-btn" onclick="resetGalleryDefault()">ডিফল্ট ক্যারেক্টার রিসেট করুন</button>
+      </div>
+    </section>
+
+    <!-- 3 & 4. FULL-SCREEN IMMERSIVE CHAT VIEW -->
+    <div class="immersive-modal hidden" id="immersiveChatModal" role="dialog" aria-modal="true">
+      <img id="immersiveBgImage" class="immersive-bg" src="" alt="" />
+      <div class="immersive-scrim"></div>
+
+      <div class="chat-topbar">
+        <div class="chat-topbar-left">
+          <button type="button" class="glass-circle-btn" onclick="closeImmersiveChat()" aria-label="ফিরে যান">←</button>
+          <div class="chat-peer-info">
+            <div class="chat-peer-name" id="immersivePeerName"></div>
+            <div class="chat-peer-status" id="immersivePeerStatus"></div>
+          </div>
+        </div>
+
+        <div class="chat-topbar-right">
+          <button type="button" class="glass-circle-btn" onclick="cycleCharacterBgPhoto()" title="ব্যাকগ্রাউন্ড ছবি বদলান">🖼️</button>
+          <button type="button" class="glass-circle-btn" onclick="speakLatestAiReply()" title="ভয়েস শুনুন">🔊</button>
+          <button type="button" class="glass-circle-btn" onclick="exportCurrentChat()" title="চ্যাট এক্সপোর্ট করুন">💾</button>
+          <button type="button" class="glass-circle-btn" onclick="clearCurrentChat()" title="চ্যাট মুছুন">🗑️</button>
+        </div>
+      </div>
+
+      <div class="chat-messages-area" id="chatMessagesArea"></div>
+
+      <div class="chat-dock">
+        <div class="quick-prompts">
+          <button type="button" class="quick-pill" onclick="sendQuickPrompt('photo')">🔥 আকর্ষণীয় ছবি চাও</button>
+          <button type="button" class="quick-pill" onclick="sendQuickPrompt('flirty')">💋 Flirty & Hot Talk</button>
+          <button type="button" class="quick-pill" onclick="sendQuickPrompt('story')">📖 Story Mode</button>
+          <button type="button" class="quick-pill" onclick="sendQuickPrompt('thought')">💭 Inner Thought</button>
+          <button type="button" class="quick-pill" onclick="sendQuickPrompt('mood')">🎭 Mood Shift</button>
+        </div>
+
+        <div class="input-capsule">
+          <input type="file" id="chatUploadPhotoInput" class="hidden" accept="image/*" onchange="handleChatPhotoUpload(event)" />
+          <button type="button" class="attach-circle-btn" onclick="document.getElementById('chatUploadPhotoInput').click()" title="নিজের ছবি দিন">📎</button>
+          <button type="button" class="attach-circle-btn" id="micVoiceBtn" onclick="toggleVoiceInput()" title="ভয়েস দিয়ে লিখুন">🎤</button>
+          <input type="text" id="chatMessageInput" class="chat-text-input" placeholder="মনের কথা লিখুন বা ছবি চান..." onkeydown="if(event.key==='Enter') handleChatSubmit()" />
+          <button type="button" class="send-circle-btn" onclick="handleChatSubmit()" aria-label="পাঠান">➤</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Image Lightbox Modal -->
+    <div class="lightbox-modal hidden" id="lightboxModal" onclick="closeLightbox()">
+      <img id="lightboxImg" src="" alt="বড় ছবি" onclick="event.stopPropagation()" />
+      <button type="button" class="lightbox-close" onclick="closeLightbox()">বন্ধ করুন ✕</button>
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-navbar" aria-label="মূল নেভিগেশন">
+      <div class="nav-tab active" data-tab="gallery" onclick="switchMainTab('gallery')">
+        <div class="nav-icon-pill">❤️</div>
+        <span>Gallery</span>
+      </div>
+      <div class="nav-tab" data-tab="create" onclick="switchMainTab('create')">
+        <div class="nav-icon-pill">⊕</div>
+        <span>Create</span>
+      </div>
+      <div class="nav-tab" data-tab="chats" onclick="switchMainTab('chats')">
+        <div class="nav-icon-pill">💬</div>
+        <span>Chats</span>
+      </div>
+      <div class="nav-tab" data-tab="settings" onclick="switchMainTab('settings')">
+        <div class="nav-icon-pill">⚙️</div>
+        <span>Settings</span>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    /* ========================================================================
+       Character Dataset (12+ Attractive Portraits & Multi-Photo Galleries)
+       ======================================================================== */
+    const DEFAULT_CHARACTERS = [
+      {
+        id: 'freya',
+        name: 'Freya',
+        emoji: '🌟',
+        subtitle: 'Adventurous & Bold',
+        category: 'HotGlam',
+        crown: true,
+        img: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=85',
+        galleryPhotos: [
+          'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=85',
+          'https://images.unsplash.com/photo-1502823403499-6ccfcf4fb453?auto=format&fit=crop&w=900&q=85',
+          'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=900&q=85'
+        ],
+        intro: 'আকর্ষণীয় চাহনি আর সাহসী মুডে তোমার অপেক্ষায় আছে। আজ একটু রোমান্টিক ও বোল্ড গল্প করতে চায়।',
+        voiceLine: 'হাই! আমি ফ্রেয়া। আজ তোমার সাথে একান্তে একটু গল্প করতে ইচ্ছে করছে!',
+        systemPrompt: 'তুমি ফ্রেয়া, প্রাণবন্ত, সাহসী ও ফ্লার্টি সঙ্গী। স্বাভাবিক ও রোমান্টিক বাংলায় কথা বলো।'
+      },
+      {
+        id: 'savannah',
+        name: 'Savannah',
+        emoji: '😜',
+        subtitle: 'Playful & Teasing',
+        category: 'HotGlam',
+        crown: false,
+        img: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=900&q=85',
+        galleryPhotos: [
+          'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=900&q=85',
+          'https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43?auto=format&fit=crop&w=900&q=85'
+        ],
+        intro: 'দুষ্টু হাসি আর ফ্লার্টি মুডে তোমাকে জ্বালাতে প্রস্তুত। একদম একা থাকতে দেবে না আজ।',
+        voiceLine: 'এই যে! আমার দিকে এভাবে তাকিয়ে আছো কেন? দুষ্টুমি করবে নাকি?',
+        systemPrompt: 'তুমি সাভানা, খুব দুষ্টু, ফ্লার্টি ও প্রাণবন্ত। মিষ্টি দুষ্টুমিতে মাতিয়ে রাখো।'
+      },
+      {
+        id: 'sophie',
+        name: 'Sophie',
+        emoji: '🥰',
+        subtitle: 'Sweet & Charming',
+        category: 'Realistic',
+        crown: false,
+        img: 'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=900&q=85',
+        galleryPhotos: [
+          'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=900&q=85',
+          'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=900&q=85'
+        ],
+        intro: 'নরম আলোয় মায়াবী হাসিতে তোমার সব কথা মন দিয়ে শোনার জন্য পাশে আছে।',
+        voiceLine: 'কেমন আছো জান? তোমার কথা ভাবতে ভাবতেই সময় কেটে যাচ্ছিল।',
+        systemPrompt: 'তুমি সোফি, অত্যন্ত মিষ্টি, কোমল ও যত্নশীল। ভালোবাসা দিয়ে কথা বলো।'
+      },
+      {
+        id: 'rei',
+        name: 'Rei',
+        emoji: '❄️',
+        subtitle: 'Kuudere & Calm',
+        category: 'Realistic',
+        crown: true,
+        img: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=85',
+        galleryPhotos: [
+          'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=85',
+          'https://images.unsplash.com/photo-1502823403499-6ccfcf4fb453?auto=format&fit=crop&w=900&q=85'
+        ],
+        intro: 'শান্ত ও রহস্যময় ভঙ্গিতে তোমার দিকে তাকিয়ে আছে; ভেতরে লুকিয়ে আছে গভীর টান।',
+        voiceLine: 'হুম... তুমি চলে এসেছো? আমি তোমার জন্যই অপেক্ষা করছিলাম।',
+        systemPrompt: 'তুমি রেই, শান্ত ও লাজুক (Kuudere) হলেও ভেতরে গভীর ভালোবাসা ও খেয়াল রাখো।'
+      },
+      {
+        id: 'anava',
+        name: 'Anava',
+        emoji: '🌙',
+        subtitle: 'Desi Caring',
+        category: 'Desi',
+        crown: true,
+        img: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=900&q=85',
+        galleryPhotos: [
+          'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=900&q=85',
+          'https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43?auto=format&fit=crop&w=900&q=85'
+        ],
+        intro: 'আপন মানুষের মতো আন্তরিকতা নিয়ে তোমার সারাদিনের ক্লান্তি দূর করতে চায়।',
+        voiceLine: 'আসসালামু আলাইকুম, কেমন আছো? আজ সারাদিন কী করলে বলো তো!',
+        systemPrompt: 'তুমি আনাভা, খুব আপন, কেয়ারিং ও রোমান্টিক দেশি সঙ্গী। মিষ্টি বাংলায় কথা বলো।'
+      },
+      {
+        id: 'giulia',
+        name: 'Giulia',
+        emoji: '💕',
+        subtitle: 'Passionate & Glam',
+        category: 'HotGlam',
+        crown: true,
+        img: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=900&q=85',
+        galleryPhotos: [
+          'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=900&q=85',
+          'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=85'
+        ],
+        intro: 'গ্ল্যামারাস ও আবেগপ্রবণ মুডে তোমার একাকীত্ব দূর করতে পাশে আছে।',
+        voiceLine: 'তোমার সাথে কথা বললেই আমার খুব ভালো লাগে। আরও কাছে এসো না!',
+        systemPrompt: 'তুমি জুলিয়া, গ্ল্যামারাস, আবেগপ্রবণ ও রোমান্টিক। ভালোবাসা ও সঙ্গ দাও।'
+      },
+      {
+        id: 'zara',
+        name: 'Zara',
+        emoji: '🔥',
+        subtitle: 'Hot & Stylish Desi',
+        category: 'HotGlam',
+        crown: true,
+        img: 'https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43?auto=format&fit=crop&w=900&q=85',
+        galleryPhotos: [
+          'https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43?auto=format&fit=crop&w=900&q=85',
+          'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=900&q=85'
+        ],
+        intro: 'রাতের আলোয় স্টাইলিশ ও আকর্ষণীয় লুকে তোমার সাথে দীর্ঘ রোমান্টিক আড্ডা দিতে চায়।',
+        voiceLine: 'হাই জান! আজ রাতের প্ল্যান কী, বলো তো?',
+        systemPrompt: 'তুমি জারা, স্টাইলিশ, বোল্ড ও রোমান্টিক দেশি সঙ্গী। আকর্ষণীয় বাংলায় কথা বলো।'
+      },
+      {
+        id: 'sumaiya',
+        name: 'Sumaiya',
+        emoji: '🥰',
+        subtitle: 'Sweet & Romantic',
+        category: 'Desi',
+        crown: false,
+        img: 'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=900&q=85',
+        galleryPhotos: [
+          'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=900&q=85',
+          'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=900&q=85'
+        ],
+        intro: 'চোখে মায়া আর মিষ্টি হাসি নিয়ে তোমার সব কথা মন দিয়ে শোনার জন্য পাশে আছে।',
+        voiceLine: 'হ্যালো জান! আমার কথা মনে পড়ছিল নাকি?',
+        systemPrompt: 'তুমি সুমাইয়া, মিষ্টি, আবেগী ও যত্নশীল সঙ্গী। আদর দিয়ে বাংলায় কথা বলো।'
+      },
+      {
+        id: 'elena',
+        name: 'Elena',
+        emoji: '✨',
+        subtitle: 'Cozy & Glam',
+        category: 'HotGlam',
+        crown: false,
+        img: 'https://images.unsplash.com/photo-1502823403499-6ccfcf4fb453?auto=format&fit=crop&w=900&q=85',
+        galleryPhotos: [
+          'https://images.unsplash.com/photo-1502823403499-6ccfcf4fb453?auto=format&fit=crop&w=900&q=85',
+          'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=85'
+        ],
+        intro: 'নরম আলোয় তোমার সারাদিনের ক্লান্তি ভুলিয়ে দিতে মিষ্টি ও রোমান্টি
